@@ -20,7 +20,7 @@ import dayjs from "dayjs";
 import { useState } from "react";
 import { usePets } from "@/api/queries/pets";
 import { usePetProcedures } from "@/api/queries/procedures";
-import { Empty, FormActions } from "@/components/ui";
+import { Empty, FormActions, usePhone } from "@/components/ui";
 import { brl, toCents } from "@/lib/format";
 import { toast } from "@/lib/notify";
 import { PAYMENT_METHODS, PROCEDURE_LABEL } from "@/lib/status";
@@ -63,6 +63,7 @@ export function PaymentModal({ opened, onClose, charge }) {
 }
 
 function PaymentForm({ charge, onClose }) {
+  const phone = usePhone();
   const [pet, setPet] = useState(charge?.pet ?? null);
   const [search, setSearch] = useState("");
   const [debounced] = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
@@ -245,16 +246,25 @@ function PaymentForm({ charge, onClose }) {
 
         <Divider />
 
-        <Stack gap={6}>
-          <Text size="sm" fw={500}>
-            Forma de pagamento
-          </Text>
-          <SegmentedControl
-            fullWidth
+        {phone ? (
+          <Select
+            label="Forma de pagamento"
             data={PAYMENT_METHODS}
+            allowDeselect={false}
             {...form.getInputProps("paymentMethod")}
           />
-        </Stack>
+        ) : (
+          <Stack gap={6}>
+            <Text size="sm" fw={500}>
+              Forma de pagamento
+            </Text>
+            <SegmentedControl
+              fullWidth
+              data={PAYMENT_METHODS}
+              {...form.getInputProps("paymentMethod")}
+            />
+          </Stack>
+        )}
 
         <Group grow align="flex-start">
           <NumberInput

@@ -296,7 +296,7 @@ export default function Payments() {
                   },
                   {
                     key: "items",
-                    label: "Itens",
+                    label: "Procedimentos",
                     render: (p) => (
                       <>
                         {itemsLabel(p)}
