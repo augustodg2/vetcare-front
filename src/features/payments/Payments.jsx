@@ -59,7 +59,7 @@ export default function Payments() {
     procedureCount,
     groups,
     unpaidCount,
-    isSettled,
+    paidOf,
     payments,
     paid,
     received,
@@ -161,7 +161,7 @@ export default function Payments() {
         confirmLabel="Cancelar pagamento"
       >
         {action &&
-          `Cancelar o pagamento de ${brl(action.payment.total)}? Use quando o registro foi feito por engano. O registro continua no histórico e os procedimentos voltam a ficar sem pagamento.`}
+          `Cancelar o pagamento de ${brl(action.payment.total)}? Use quando o registro foi feito por engano. O registro continua no histórico e o valor deixa de contar como pago nos procedimentos.`}
       </ConfirmDialog>
       <ConfirmDialog
         opened={action?.type === "refund"}
@@ -173,7 +173,7 @@ export default function Payments() {
         color="orange"
       >
         {action &&
-          `Estornar ${brl(action.payment.total)} para o tutor? O pagamento fica como estornado e os procedimentos não voltam a ficar sem pagamento.`}
+          `Estornar ${brl(action.payment.total)} para o tutor? O pagamento fica como estornado e o valor deixa de contar como pago nos procedimentos.`}
       </ConfirmDialog>
 
       <div className={layoutStyles.stack}>
@@ -219,7 +219,7 @@ export default function Payments() {
                         <div className={styles.chargePet}>{g.pet.name}</div>
                         <div className={styles.chargeItems}>
                           {g.procedures.map((p) => {
-                            const paid = isSettled(p.id);
+                            const paid = paidOf(p.id);
                             return (
                               <Badge
                                 key={p.id}
@@ -227,35 +227,34 @@ export default function Payments() {
                                 color={paid ? "teal" : "gray"}
                                 size="sm"
                                 leftSection={
-                                  paid && <IconCheck size={12} stroke={2.5} />
+                                  paid > 0 && (
+                                    <IconCheck size={12} stroke={2.5} />
+                                  )
                                 }
-                                title={paid ? "Pago" : "Sem pagamento"}
+                                title={
+                                  paid ? `${brl(paid)} pago` : "Sem pagamento"
+                                }
                               >
                                 {PROCEDURE_LABEL[p.type]} ·{" "}
                                 {dayjs(p.dateTime).format("HH:mm")} ·{" "}
                                 {p.vet.name}
+                                {paid > 0 && ` · ${brl(paid)} pago`}
                               </Badge>
                             );
                           })}
                         </div>
                       </div>
-                      {g.unpaid.length > 0 ? (
-                        <Button
-                          size="xs"
-                          variant="light"
-                          onClick={() =>
-                            setModal({
-                              charge: { pet: g.pet, procedures: g.unpaid },
-                            })
-                          }
-                        >
-                          Cobrar
-                        </Button>
-                      ) : (
-                        <Badge variant="light" color="teal">
-                          Pago
-                        </Badge>
-                      )}
+                      <Button
+                        size="xs"
+                        variant={g.unpaid.length > 0 ? "light" : "subtle"}
+                        onClick={() =>
+                          setModal({
+                            charge: { pet: g.pet, procedures: g.unpaid },
+                          })
+                        }
+                      >
+                        Cobrar
+                      </Button>
                     </div>
                   );
                 })

@@ -24,7 +24,7 @@ import { Empty, FormActions } from "@/components/ui";
 import { brl, toCents } from "@/lib/format";
 import { toast } from "@/lib/notify";
 import { PAYMENT_METHODS, PROCEDURE_LABEL } from "@/lib/status";
-import { settledProcedureIds } from "./paymentsDay";
+import { paidByProcedure } from "./paymentsDay";
 import { useCreatePayment, usePaymentsSince } from "./queries";
 import styles from "./PaymentModal.module.css";
 
@@ -78,7 +78,7 @@ function PaymentForm({ charge, onClose }) {
       )
     : null;
   const payments = usePaymentsSince(oldest);
-  const settledIds = settledProcedureIds(payments.data ?? []);
+  const paidOf = paidByProcedure(payments.data ?? []);
 
   const form = useForm({
     initialValues: {
@@ -190,13 +190,12 @@ function PaymentForm({ charge, onClose }) {
             ) : (
               rows.map((p) => {
                 const i = indexOf(p.id);
-                const settled = settledIds.has(p.id);
+                const paid = paidOf(p.id);
                 return (
                   <Group key={p.id} gap="sm" wrap="nowrap" mih={36}>
                     <Checkbox
                       aria-label={`Cobrar ${PROCEDURE_LABEL[p.type]}`}
                       checked={i >= 0}
-                      disabled={settled && i < 0}
                       onChange={() => toggle(p)}
                     />
                     <div style={{ flex: 1, minWidth: 0 }}>
@@ -217,9 +216,9 @@ function PaymentForm({ charge, onClose }) {
                         {...form.getInputProps(`items.${i}.amount`)}
                       />
                     ) : (
-                      settled && (
+                      paid > 0 && (
                         <Badge variant="light" color="teal" size="sm">
-                          Pago
+                          {brl(paid)} pago
                         </Badge>
                       )
                     )}

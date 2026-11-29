@@ -1,13 +1,18 @@
 import dayjs from "dayjs";
 
-export const SETTLED = ["PAID", "REFUNDED"];
-
 const procedureIdsOf = (payment) => payment.items.map((i) => i.procedure.id);
 
-export const settledProcedureIds = (payments) =>
-  new Set(
-    payments.filter((p) => SETTLED.includes(p.status)).flatMap(procedureIdsOf),
-  );
+export function paidByProcedure(payments) {
+  const cents = new Map();
+  payments
+    .filter((p) => p.status === "PAID")
+    .flatMap((p) => p.items)
+    .forEach((i) => {
+      const id = i.procedure.id;
+      cents.set(id, (cents.get(id) ?? 0) + Math.round(i.amount * 100));
+    });
+  return (id) => (cents.get(id) ?? 0) / 100;
+}
 
 export const sum = (rows, key) =>
   rows.reduce((acc, r) => acc + Math.round(r[key] * 100), 0) / 100;
@@ -44,13 +49,12 @@ export function summarizePaymentsDay({
   day,
   extraProcedures = {},
 }) {
-  const settledIds = settledProcedureIds(allPayments);
-  const isSettled = (id) => settledIds.has(id);
+  const paidOf = paidByProcedure(allPayments);
   const groups = groupByPet(procedures).map((g) => ({
     ...g,
-    unpaid: g.procedures.filter((p) => !isSettled(p.id)),
+    unpaid: g.procedures.filter((p) => !paidOf(p.id)),
   }));
-  const unpaidCount = procedures.filter((p) => !isSettled(p.id)).length;
+  const unpaidCount = procedures.filter((p) => !paidOf(p.id)).length;
 
   const payments = paymentsOnDay(allPayments, day);
   const paid = payments.filter((p) => p.status === "PAID");
@@ -73,7 +77,7 @@ export function summarizePaymentsDay({
     procedureCount: procedures.length,
     groups,
     unpaidCount,
-    isSettled,
+    paidOf,
     payments,
     paid,
     received: sum(paid, "total"),
