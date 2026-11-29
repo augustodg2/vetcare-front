@@ -57,29 +57,33 @@ const users = {
   update: (id, { name, role }) =>
     http.patch(ENDPOINTS.users.byId(id), { name, role }),
   deactivate: (id) => http.post(ENDPOINTS.users.deactivate(id)),
+  reactivate: (id) => http.post(ENDPOINTS.users.reactivate(id)),
   resendInvite: (id) => http.post(ENDPOINTS.users.resendInvite(id)),
   sendPasswordReset: (id) => http.post(ENDPOINTS.users.sendPasswordReset(id)),
 };
 
 const vets = {
-  list: async ({ search, page } = {}) =>
+  list: async ({ search, page, status } = {}) =>
     fromApiPage(
-      await http.get(ENDPOINTS.vets.list, { search, page }),
+      await http.get(ENDPOINTS.vets.list, {
+        search,
+        page,
+        status: status?.join(","),
+      }),
       fromApiVet,
     ),
-  listAll: async () => {
-    const first = await vets.list({ page: 1 });
+  listAll: async ({ status } = {}) => {
+    const first = await vets.list({ page: 1, status });
     const pages = Math.ceil(first.total / first.pageSize);
     const rest = await Promise.all(
       Array.from({ length: Math.max(pages - 1, 0) }, (_, i) =>
-        vets.list({ page: i + 2 }),
+        vets.list({ page: i + 2, status }),
       ),
     );
     return [first, ...rest].flatMap((p) => p.rows);
   },
   create: ({ userId, cpf, crmv }) =>
     http.post(ENDPOINTS.vets.create, { userId, cpf: onlyDigits(cpf), crmv }),
-  remove: (id) => http.delete(ENDPOINTS.vets.byId(id)),
 };
 
 const petOwners = {

@@ -16,7 +16,7 @@ import {
   useUpdateAppointment,
 } from "@/api/queries/appointments";
 import { usePets } from "@/api/queries/pets";
-import { useAllVets } from "@/api/queries/vets";
+import { useActiveVets } from "@/api/queries/vets";
 import { toast } from "@/lib/notify";
 import { PROCEDURE_LABEL } from "@/lib/status";
 import { FormActions } from "@/components/ui";
@@ -107,7 +107,12 @@ function AppointmentForm({
         },
     validate: {
       petId: (v) => (v ? null : "Escolha o pet"),
-      vetId: (v) => (v || ownVet ? null : "Escolha o veterinário"),
+      vetId: (v) =>
+        ownVet ||
+        appointment ||
+        (v && (!vets.data || vets.data.some((x) => x.id === v)))
+          ? null
+          : "Escolha o veterinário",
       date: (v) => (v ? null : "Informe o dia"),
       time: (v, values) => {
         if (!v) return "Escolha o horário";
@@ -125,7 +130,7 @@ function AppointmentForm({
   const [debounced] = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const [chosenPet, setChosenPet] = useState(pet ?? null);
   const pets = usePets({ search: debounced, enabled: !appointment });
-  const vets = useAllVets({ enabled: !ownVet && !appointment });
+  const vets = useActiveVets({ enabled: !ownVet && !appointment });
 
   const petOptions = [
     ...(chosenPet ? [chosenPet] : []),

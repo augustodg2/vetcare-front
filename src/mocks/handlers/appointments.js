@@ -121,11 +121,12 @@ const appointmentStore = {
 
 export const appointmentHandlers = [
   http.get(`${API_URL}${ENDPOINTS.vets.list}`, ({ request }) => {
-    const page = Math.max(
-      1,
-      Number(new URL(request.url).searchParams.get("page")) || 1,
+    const params = new URL(request.url).searchParams;
+    const page = Math.max(1, Number(params.get("page")) || 1);
+    const status = params.get("status")?.split(",");
+    const vets = vetStore.filter(
+      (v) => !v.deletedAt && (!status || status.includes(v.user.status)),
     );
-    const vets = vetStore.filter((v) => !v.deletedAt);
     return HttpResponse.json({
       data: vets.slice((page - 1) * VET_PAGE_SIZE, page * VET_PAGE_SIZE),
       total: vets.length,

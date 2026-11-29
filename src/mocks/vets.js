@@ -1,13 +1,13 @@
 import { dayAt } from "./dates";
 
-const vet = (id, userId, name, cpf, crmv, deletedAt = null) => ({
+const vet = (id, userId, name, cpf, crmv, status = "ACTIVE") => ({
   id,
   userId,
   cpf,
   crmv,
   createdAt: dayAt(-400, 9),
-  deletedAt,
-  user: { name },
+  deletedAt: null,
+  user: { name, status },
 });
 
 export const vetStore = [
@@ -19,7 +19,7 @@ export const vetStore = [
     "Dr. Henrique Sales",
     "39053344705",
     "CRMV-SP 33456",
-    dayAt(-30, 18),
+    "DEACTIVATED",
   ),
 ];
 

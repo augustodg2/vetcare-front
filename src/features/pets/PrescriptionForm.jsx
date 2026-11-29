@@ -6,7 +6,7 @@ import Placeholder from "@tiptap/extension-placeholder";
 import { useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useCreatePrescription } from "./queries";
-import { useAllVets } from "@/api/queries/vets";
+import { useActiveVets } from "@/api/queries/vets";
 import { useSession } from "@/auth/session";
 import { toast } from "@/lib/notify";
 import { htmlToText, sanitizeHtml } from "@/components/ui/RichText";
@@ -63,7 +63,7 @@ export function NewPrescription({ petId, onBack, onCreated }) {
 function PrescriptionForm({ petId, onClose, onCreated }) {
   const { user } = useSession();
   const ownVetId = user.vetId;
-  const vets = useAllVets({ enabled: !ownVetId });
+  const vets = useActiveVets({ enabled: !ownVetId });
 
   const form = useForm({
     initialValues: { vetId: ownVetId ?? null, content: TEMPLATE },

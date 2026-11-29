@@ -9,6 +9,7 @@ export const ENDPOINTS = {
     list: "/users",
     invite: "/users/invite",
     deactivate: (id) => `/users/${id}/deactivate`,
+    reactivate: (id) => `/users/${id}/reactivate`,
     resendInvite: (id) => `/users/${id}/resend-invite`,
     sendPasswordReset: (id) => `/users/${id}/reset-password`,
     byId: (id) => `/users/${id}`,
@@ -23,7 +24,6 @@ export const ENDPOINTS = {
   vets: {
     list: "/vets",
     create: "/vets",
-    byId: (id) => `/vets/${id}`,
   },
   petOwners: {
     list: "/pet-owners",

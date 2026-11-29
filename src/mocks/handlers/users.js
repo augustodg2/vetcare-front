@@ -39,6 +39,11 @@ const deactivated = (...args) => ({
   status: "DEACTIVATED",
 });
 
+const syncVetStatus = (user) => {
+  const found = vetStore.find((v) => v.userId === user.id);
+  if (found) found.user.status = user.status;
+};
+
 const asVet = (user) => {
   const { id, cpf, crmv } = vetStore.find((v) => v.userId === user.id);
   return { ...user, vet: { id, cpf, crmv } };
@@ -169,19 +174,6 @@ export const userHandlers = [
     return HttpResponse.json({ ...user.vet, userId }, { status: 201 });
   }),
 
-  http.delete(
-    `${API_URL}${ENDPOINTS.vets.byId(":id")}`,
-    ({ request, params }) => {
-      const denied = requireAdmin(request);
-      if (denied) return denied;
-
-      const user = store.users.find((u) => u.vet?.id === params.id);
-      if (!user) return err(404, "Veterinário não encontrado.");
-      delete user.vet;
-      return new HttpResponse(null, { status: 204 });
-    },
-  ),
-
   http.post(
     `${API_URL}${ENDPOINTS.auth.acceptInvite(":token")}`,
     async ({ request, params }) => {
@@ -196,6 +188,7 @@ export const userHandlers = [
 
       user.password = password;
       user.status = "ACTIVE";
+      syncVetStatus(user);
       user.inviteToken = null;
       user.lastAccessAt = new Date().toISOString();
       return HttpResponse.json({
@@ -287,8 +280,25 @@ export const userHandlers = [
       const user = store.users.find((u) => u.id === params.id);
       if (!user) return err(404, "Usuário não encontrado.");
       user.status = "DEACTIVATED";
+      syncVetStatus(user);
       user.inviteToken = null;
       return new HttpResponse(null, { status: 204 });
+    },
+  ),
+
+  http.post(
+    `${API_URL}${ENDPOINTS.users.reactivate(":id")}`,
+    ({ request, params }) => {
+      const denied = requireAdmin(request);
+      if (denied) return denied;
+
+      const user = store.users.find((u) => u.id === params.id);
+      if (!user) return err(404, "Usuário não encontrado.");
+      if (user.status !== "DEACTIVATED")
+        return err(409, "Só é possível reativar usuários desativados.");
+      user.status = "ACTIVE";
+      syncVetStatus(user);
+      return HttpResponse.json(publicUser(user));
     },
   ),
 

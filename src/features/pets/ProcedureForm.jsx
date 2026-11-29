@@ -15,7 +15,7 @@ import { useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import dayjs from "dayjs";
 import { useCreateProcedure } from "@/api/queries/procedures";
-import { useAllVets } from "@/api/queries/vets";
+import { useActiveVets } from "@/api/queries/vets";
 import { useSession } from "@/auth/session";
 import { toast } from "@/lib/notify";
 import { PROCEDURE_LABEL } from "@/lib/status";
@@ -78,7 +78,7 @@ export function NewProcedure({ petId, onBack, onCreated }) {
 function ProcedureForm({ petId, onClose, onCreated }) {
   const { user } = useSession();
   const ownVetId = user.vetId;
-  const vets = useAllVets({ enabled: !ownVetId });
+  const vets = useActiveVets({ enabled: !ownVetId });
   const now = dayjs();
 
   const form = useForm({

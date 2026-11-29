@@ -36,11 +36,11 @@ Erros: se a API devolver `{ "message": "..." }` (ou um array de mensagens, como 
 | `users.invite({ name, email, role })`                          | `POST /users/invite` (409 se o e-mail já existir)                                           | Admin › Convidar usuário         |
 | `users.update(id, { name, role })`                             | `PATCH /users/:id` (e-mail não é editável)                                                  | Admin › Editar usuário           |
 | `users.deactivate(id)`                                         | `POST /users/:id/deactivate`                                                                | Admin › Desativar acesso         |
+| `users.reactivate(id)`                                         | `POST /users/:id/reactivate` (409 se o usuário não estiver desativado)                      | Admin › Reativar acesso          |
 | `users.resendInvite(id)`                                       | `POST /users/:id/resend-invite` (409 se o convite não estiver pendente)                     | Admin › Reenviar convite         |
 | `users.sendPasswordReset(id)`                                  | `POST /users/:id/reset-password` (link de 24h para `/redefinir-senha/:token`)               | Admin › Link de nova senha       |
-| `vets.list({ search, page })` / `vets.listAll()`               | `GET /vets?search=&page=` (`listAll` busca todas as páginas)                                | Agenda, agendamento              |
+| `vets.list({ search, page, status })` / `vets.listAll({ status })` | `GET /vets?search=&page=&status=ACTIVE` (`listAll` busca todas as páginas; sem `status`, todos) | Agenda, agendamento, receita     |
 | `vets.create({ userId, cpf, crmv })`                           | `POST /vets` (chamado após o convite de um usuário VET)                                     | Admin › Convidar usuário         |
-| `vets.remove(id)`                                              | `DELETE /vets/:id` (chamado ao desativar um usuário VET)                                    | Admin › Desativar acesso         |
 | `petOwners.list({ search, page })`                             | `GET /pet-owners?search=&page=` (com `pets[]`)                                              | Pacientes                        |
 | `petOwners.get(id)`                                            | `GET /pet-owners/:id` (com `pets[]`)                                                        | Ficha do tutor                   |
 | `petOwners.create(data)`                                       | `POST /pet-owners` (aceita `pets[]` junto; 409 se o CPF já existir)                         | Cadastro de tutor e pet          |

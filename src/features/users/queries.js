@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { api } from "@/api";
+import { vetKeys } from "@/api/queries/vets";
 
 const userKeys = {
   all: ["users"],
@@ -26,7 +27,10 @@ export const useInviteUser = () => {
       if (vet) await api.vets.create({ userId: user.id, ...vet });
       return user;
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: userKeys.all }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: userKeys.all });
+      queryClient.invalidateQueries({ queryKey: vetKeys.all });
+    },
   });
 };
 
@@ -41,11 +45,22 @@ export const useUpdateUser = () => {
 export const useDeactivateUser = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (user) => {
-      await api.users.deactivate(user.id);
-      if (user.vet) await api.vets.remove(user.vet.id);
+    mutationFn: (id) => api.users.deactivate(id),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: userKeys.all });
+      queryClient.invalidateQueries({ queryKey: vetKeys.all });
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: userKeys.all }),
+  });
+};
+
+export const useReactivateUser = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => api.users.reactivate(id),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: userKeys.all });
+      queryClient.invalidateQueries({ queryKey: vetKeys.all });
+    },
   });
 };
 

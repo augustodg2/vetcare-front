@@ -1,14 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/api";
 
-const vetKeys = {
+export const vetKeys = {
   all: ["vets"],
-  everyone: () => [...vetKeys.all, "all"],
+  everyone: (status) => [...vetKeys.all, "all", { status }],
 };
 
-export const useAllVets = ({ enabled = true } = {}) =>
+export const useAllVets = ({ status, enabled = true } = {}) =>
   useQuery({
     enabled,
-    queryKey: vetKeys.everyone(),
-    queryFn: api.vets.listAll,
+    queryKey: vetKeys.everyone(status),
+    queryFn: () => api.vets.listAll({ status }),
   });
+
+export const useActiveVets = ({ enabled = true } = {}) =>
+  useAllVets({ status: ["ACTIVE"], enabled });

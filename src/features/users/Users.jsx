@@ -20,6 +20,7 @@ import {
   IconMailForward,
   IconPlus,
   IconSearch,
+  IconUserCheck,
   IconUserOff,
   IconPencil,
 } from "@tabler/icons-react";
@@ -27,6 +28,7 @@ import { debounce, parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import {
   useDeactivateUser,
   useInviteUser,
+  useReactivateUser,
   useResendInvite,
   useSendPasswordReset,
   useUpdateUser,
@@ -90,6 +92,8 @@ export default function Users() {
   const [editing, setEditing] = useState(null);
   const [deactivate, setDeactivate] = useState(null);
   const deactivateUser = useDeactivateUser();
+  const [reactivate, setReactivate] = useState(null);
+  const reactivateUser = useReactivateUser();
   const [passwordReset, setPasswordReset] = useState(null);
   const resendInvite = useResendInvite();
   const sendPasswordReset = useSendPasswordReset();
@@ -128,12 +132,22 @@ export default function Users() {
 
   const confirmDeactivate = async () => {
     try {
-      await deactivateUser.mutateAsync(deactivate);
+      await deactivateUser.mutateAsync(deactivate.id);
     } catch {
       return;
     }
     toast.ok(`Acesso de ${deactivate.name} desativado.`);
     setDeactivate(null);
+  };
+
+  const confirmReactivate = async () => {
+    try {
+      await reactivateUser.mutateAsync(reactivate.id);
+    } catch {
+      return;
+    }
+    toast.ok(`Acesso de ${reactivate.name} reativado.`);
+    setReactivate(null);
   };
 
   const onResendInvite = async (u) => {
@@ -310,6 +324,14 @@ export default function Users() {
                                 Desativar acesso
                               </Menu.Item>
                             )}
+                            {u.status === "DEACTIVATED" && (
+                              <Menu.Item
+                                leftSection={<IconUserCheck size={15} />}
+                                onClick={() => setReactivate(u)}
+                              >
+                                Reativar acesso
+                              </Menu.Item>
+                            )}
                           </Menu.Dropdown>
                         </Menu>
                       ),
@@ -352,6 +374,17 @@ export default function Users() {
       >
         {deactivate?.name} não vai mais conseguir entrar no VetCare. Os
         registros feitos por essa pessoa continuam no sistema.
+      </ConfirmDialog>
+      <ConfirmDialog
+        opened={!!reactivate}
+        onClose={() => setReactivate(null)}
+        title="Reativar acesso"
+        confirmLabel="Reativar"
+        loading={reactivateUser.isPending}
+        onConfirm={confirmReactivate}
+      >
+        {reactivate?.name} vai voltar a conseguir entrar no VetCare com a mesma
+        senha de antes.
       </ConfirmDialog>
       <ConfirmDialog
         opened={!!passwordReset}
