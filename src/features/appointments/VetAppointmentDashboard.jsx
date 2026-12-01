@@ -44,7 +44,6 @@ function useNow() {
 
 export default function VetAppointmentDashboard() {
   const { user } = useSession();
-  const paths = usePaths();
   const now = useNow();
   const today = now.startOf("day");
   const [action, setAction] = useState(null);
@@ -155,6 +154,7 @@ export default function VetAppointmentDashboard() {
 }
 
 function QueueRow({ appointment: a, now, highlight, past, onAction }) {
+  const paths = usePaths();
   const d = dayjs(a.dateTime);
   const inProgress = !past && !d.isAfter(now);
   const minutes = d.diff(now, "minute");
